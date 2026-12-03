@@ -1,0 +1,33 @@
+# JDCloud Athena AX6600 firmware
+
+This repository holds the configuration and build workflow for a standalone
+custom firmware image for the JDCloud Athena AX6600 (`jdcloud_re-cs-02`). It
+builds from the `owrt` branch of [VIKINGYFY/immortalwrt](https://github.com/VIKINGYFY/immortalwrt)
+and does not store or fork the full upstream source tree.
+
+## Included
+
+- OpenClash, pinned to the official stable `v0.48.002` release
+- SSR Plus from the `kenzok8/small` feed
+- AdGuardHome LuCI app
+- nlbwmon and its LuCI app
+- FRPC and its LuCI app
+- Aurora theme with its settings app, selected as the default LuCI theme
+- Athena LED app and Chinese translation from the device definition in the source
+- LAN address `192.168.68.1` and hostname `OpenWrt`
+- Three distinct JDCloud Wi-Fi names: `JDCloud-2.4G`, `JDCloud-5G-1`, and `JDCloud-5G-2`
+
+The LuCI dashboard app is excluded. The build also uses the Athena device
+definition's NSS Wi-Fi support; it does not add the unrelated MediaTek packages
+from the reference RAX3000M repository.
+
+## Build
+
+Open **Actions → Build JDCloud Athena AX6600 → Run workflow**. A push to `main`
+that changes the firmware configuration, scripts, workflow, or `files/` also
+starts a build. Successful builds publish the Athena image as both a workflow
+artifact and a GitHub release.
+
+The first boot defaults to `192.168.68.1`. Wi-Fi uses the existing local
+configuration's WPA2 key `1234567890`; change it before exposing the router to
+untrusted networks.
