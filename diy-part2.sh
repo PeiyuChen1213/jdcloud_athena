@@ -27,6 +27,7 @@ grep -q "hostname='OpenWrt'" "$CONFIG_GENERATE"
 clone_package https://github.com/eamonxg/luci-theme-aurora.git package/luci-theme-aurora
 clone_package https://github.com/eamonxg/luci-app-aurora-config.git package/luci-app-aurora-config
 clone_package https://github.com/kongfl888/luci-app-adguardhome.git package/luci-app-adguardhome
+clone_package https://github.com/destan19/luci-app-harbor-file.git package/luci-app-harbor-file
 
 # Resolve the newest published stable release from the official GitHub Releases API.
 OPENCLASH_TAG=$(curl -fsSL https://api.github.com/repos/vernesong/OpenClash/releases/latest | python3 -c 'import json, sys; print(json.load(sys.stdin)["tag_name"])')
@@ -36,6 +37,7 @@ clone_package https://github.com/vernesong/OpenClash.git package/luci-app-opencl
 
 # Install the selected packages from their feeds and avoid duplicate OpenClash packages.
 ./scripts/feeds install -a -f -p small
+./scripts/feeds install -a -f -p istore
 rm -rf feeds/small/luci-app-openclash package/feeds/small/luci-app-openclash
 
 # Make Aurora the LuCI collection default and remove dashboard from the default app set.
@@ -51,3 +53,14 @@ uci -q commit luci
 exit 0
 EOF
 chmod 755 files/etc/uci-defaults/99-athena-defaults
+
+# Start Docker on first boot, matching dockerd's interactive post-install behavior.
+cat > files/etc/uci-defaults/98-dockerd <<'EOF'
+#!/bin/sh
+[ -x /etc/init.d/dockerd ] || exit 0
+/etc/init.d/dockerd enable
+/etc/init.d/dockerd uciadd
+/etc/init.d/dockerd start
+exit 0
+EOF
+chmod 755 files/etc/uci-defaults/98-dockerd

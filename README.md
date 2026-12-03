@@ -12,6 +12,9 @@ and does not store or fork the full upstream source tree.
 - AdGuardHome LuCI app
 - nlbwmon and its LuCI app
 - FRPC and its LuCI app
+- ksmbd SMB file sharing, disk manager, Harbor File, and ttyd web terminal
+- iStore software center
+- Docker Engine, CLI, Dockerman LuCI interface, and Docker Compose
 - Aurora theme with its settings app, selected as the default LuCI theme
 - Athena LED app and Chinese translation from the device definition in the source
 - LAN address `192.168.68.1` and hostname `OpenWrt`
@@ -20,6 +23,12 @@ and does not store or fork the full upstream source tree.
 The LuCI dashboard app is excluded. The build also uses the Athena device
 definition's NSS Wi-Fi support; it does not add the unrelated MediaTek packages
 from the reference RAX3000M repository.
+
+Docker stores container data under `/opt/docker` by default. The image enables
+the Docker service on first boot; check available persistent storage before
+pulling large container images. Configure a share path and user in the ksmbd
+page before using SMB. Harbor File and ttyd provide broad file and shell access;
+keep LuCI and terminal access restricted to the trusted LAN.
 
 ## Build
 
