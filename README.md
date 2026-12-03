@@ -7,7 +7,7 @@ and does not store or fork the full upstream source tree.
 
 ## Included
 
-- OpenClash, pinned to the official stable `v0.48.002` release
+- OpenClash, automatically resolved to the newest official stable GitHub release at build time
 - SSR Plus from the `kenzok8/small` feed
 - AdGuardHome LuCI app
 - nlbwmon and its LuCI app

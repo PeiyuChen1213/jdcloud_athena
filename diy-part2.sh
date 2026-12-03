@@ -28,8 +28,11 @@ clone_package https://github.com/eamonxg/luci-theme-aurora.git package/luci-them
 clone_package https://github.com/eamonxg/luci-app-aurora-config.git package/luci-app-aurora-config
 clone_package https://github.com/kongfl888/luci-app-adguardhome.git package/luci-app-adguardhome
 
-# Pin OpenClash to the requested official stable release, not a development branch.
-clone_package https://github.com/vernesong/OpenClash.git package/luci-app-openclash v0.48.002
+# Resolve the newest published stable release from the official GitHub Releases API.
+OPENCLASH_TAG=$(curl -fsSL https://api.github.com/repos/vernesong/OpenClash/releases/latest | python3 -c 'import json, sys; print(json.load(sys.stdin)["tag_name"])')
+[[ "$OPENCLASH_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+echo "Using official OpenClash stable release: $OPENCLASH_TAG"
+clone_package https://github.com/vernesong/OpenClash.git package/luci-app-openclash "$OPENCLASH_TAG"
 
 # Install the selected packages from their feeds and avoid duplicate OpenClash packages.
 ./scripts/feeds install -a -f -p small
