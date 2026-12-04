@@ -35,9 +35,12 @@ OPENCLASH_TAG=$(curl -fsSL https://api.github.com/repos/vernesong/OpenClash/rele
 echo "Using official OpenClash stable release: $OPENCLASH_TAG"
 clone_package https://github.com/vernesong/OpenClash.git package/luci-app-openclash "$OPENCLASH_TAG"
 
-# Install the selected packages from their feeds and avoid duplicate OpenClash packages.
+# Install iStore explicitly so it is available to the firmware .config.
+# Its runtime dependencies (including taskd and luci-lib-taskd) are resolved
+# by the OpenWrt package dependency system.
 ./scripts/feeds install -a -f -p small
-./scripts/feeds install -a -f -p istore
+./scripts/feeds install -f -p istore luci-app-store
+test -f package/feeds/istore/luci-app-store/Makefile
 rm -rf feeds/small/luci-app-openclash package/feeds/small/luci-app-openclash
 
 # Make Aurora the LuCI collection default and remove dashboard from the default app set.
@@ -54,13 +57,23 @@ exit 0
 EOF
 chmod 755 files/etc/uci-defaults/99-athena-defaults
 
-# Start Docker on first boot, matching dockerd's interactive post-install behavior.
+# Enable zram swap automatically on first boot.
+cat > files/etc/uci-defaults/97-zram <<'EOF'
+#!/bin/sh
+[ -x /etc/init.d/zram ] && /etc/init.d/zram enable
+exit 0
+EOF
+chmod 755 files/etc/uci-defaults/97-zram
+
+# Keep Docker data on the Athena's persistent eMMC storage partition.
 cat > files/etc/uci-defaults/98-dockerd <<'EOF'
 #!/bin/sh
 [ -x /etc/init.d/dockerd ] || exit 0
 /etc/init.d/dockerd enable
 /etc/init.d/dockerd uciadd
-/etc/init.d/dockerd start
+uci -q set dockerd.globals.data_root='/mnt/mmcblk0p27/docker-data'
+uci -q commit dockerd
+mkdir -p /mnt/mmcblk0p27/docker-data
 exit 0
 EOF
 chmod 755 files/etc/uci-defaults/98-dockerd

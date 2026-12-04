@@ -1,0 +1,12 @@
+config global
+	option anon_swap '0'
+	option anon_mount '1'
+	option auto_swap '1'
+	option auto_mount '1'
+	option delay_root '5'
+	option check_fs '0'
+
+config mount
+	option target '/mnt/mmcblk0p27'
+	option uuid '3e9573ae-90b4-40da-ab67-ab36ddb622d8'
+	option enabled '1'
