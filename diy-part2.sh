@@ -16,6 +16,14 @@ clone_package() {
 grep -q 'define Device/jdcloud_re-cs-02' target/linux/qualcommax/image/ipq60xx.mk
 grep -q 'luci-app-athena-led' target/linux/qualcommax/image/ipq60xx.mk
 
+# This target uses per-device rootfs images, so force iStore into Athena's
+# DEVICE_PACKAGES as well as the global .config selection.
+DEVICE_IMAGE=target/linux/qualcommax/image/ipq60xx.mk
+if ! sed -n '/^define Device\/jdcloud_re-cs-02$/,/^endef$/p' "$DEVICE_IMAGE" | grep -qw 'luci-app-store'; then
+  sed -i '/^define Device\/jdcloud_re-cs-02$/,/^endef$/ s/^\([[:space:]]*DEVICE_PACKAGES :=.*\)$/\1 luci-app-store/' "$DEVICE_IMAGE"
+fi
+sed -n '/^define Device\/jdcloud_re-cs-02$/,/^endef$/p' "$DEVICE_IMAGE" | grep -qw 'luci-app-store'
+
 # Set the router identity and management address.
 CONFIG_GENERATE=package/base-files/files/bin/config_generate
 sed -i 's|lan) ipad=${ipaddr:-"192.168.1.1"} ;;|lan) ipad=${ipaddr:-"192.168.68.1"} ;;|' "$CONFIG_GENERATE"
