@@ -58,6 +58,8 @@ jobs:
         working-directory: openwrt
         run: |
           make defconfig
+          grep -qx 'CONFIG_PACKAGE_kmod-zram=y' .config
+          grep -qx 'CONFIG_PACKAGE_zram-swap=y' .config
           make download -j8
           find dl -size -1024c -print -delete
 
@@ -77,6 +79,32 @@ jobs:
             \( -name '*jdcloud_re-cs-02*.bin' -o -name '*jdcloud_re-cs-02*.manifest' \
             -o -name '*jdcloud_re-cs-02*.buildinfo' \) -exec cp -v {} firmware/ \;
           test -n "$(find firmware -maxdepth 1 -type f -name '*.bin' -print -quit)"
+          manifest=$(find firmware -maxdepth 1 -type f -name '*.manifest' -print -quit)
+          test -n "$manifest"
+          grep -q '^kmod-zram ' "$manifest"
+          grep -q '^zram-swap ' "$manifest"
+          grep -q '^block-mount ' "$manifest"
+          grep -q '^kmod-fs-ext4 ' "$manifest"
+          python3 - "$GITHUB_WORKSPACE/.config" "$manifest" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+
+          config = Path(sys.argv[1]).read_text().splitlines()
+          manifest = Path(sys.argv[2]).read_text().splitlines()
+          selected = {
+              match.group(1)
+              for line in config
+              if (match := re.fullmatch(r'CONFIG_PACKAGE_(.+)=y', line))
+          }
+          installed = {line.split()[0] for line in manifest if line.strip()}
+          missing = sorted(selected - installed)
+          if missing:
+              print('Selected packages missing from firmware manifest:')
+              print('\n'.join(missing))
+              raise SystemExit(1)
+          print(f'All {len(selected)} selected packages are present in the firmware manifest.')
+          PY
 
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
