@@ -36,6 +36,7 @@ clone_package https://github.com/vernesong/OpenClash.git package/luci-app-opencl
 
 # Install selected packages from their feeds and avoid duplicate OpenClash packages.
 ./scripts/feeds install -a -f -p small
+./scripts/feeds install -d y -p istore luci-app-store
 rm -rf feeds/small/luci-app-openclash package/feeds/small/luci-app-openclash
 
 # Make Carbon the LuCI collection default and remove dashboard from the default app set.

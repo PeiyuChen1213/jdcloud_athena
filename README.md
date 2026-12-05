@@ -8,6 +8,7 @@ and does not store or fork the full upstream source tree.
 ## Included
 
 - OpenClash, automatically resolved to the newest official stable GitHub release at build time
+- iStore, built from the official `linkease/istore` feed for this firmware's arm64/APK environment
 - SSR Plus from the `kenzok8/small` feed
 - AdGuardHome LuCI app
 - nlbwmon and its LuCI app
