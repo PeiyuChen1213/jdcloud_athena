@@ -15,10 +15,11 @@ and does not store or fork the full upstream source tree.
 - ksmbd SMB file sharing, disk manager, Harbor File, and ttyd web terminal
 - zram kernel module and automatically enabled zram-swap service
 - Docker Engine, CLI, Dockerman LuCI interface, and Docker Compose
-- Aurora theme with its settings app, selected as the default LuCI theme
+- Customized JDCloud Athena Carbon theme, selected as the default LuCI theme and homepage
 - Athena LED app and Chinese translation from the device definition in the source
-- LAN address `192.168.68.1` and hostname `OpenWrt`
+- LAN address `192.168.68.1` and hostname `JDCloud-Athena`
 - Three distinct JDCloud Wi-Fi names: `JDCloud-2.4G`, `JDCloud-5G-1`, and `JDCloud-5G-2`
+- Wi-Fi networks are open by default with no password
 
 The LuCI dashboard app is excluded. The build also uses the Athena device
 definition's NSS Wi-Fi support; it does not add the unrelated MediaTek packages
@@ -41,6 +42,5 @@ that changes the firmware configuration, scripts, workflow, or `files/` also
 starts a build. Successful builds publish the Athena image as both a workflow
 artifact and a GitHub release.
 
-The first boot defaults to `192.168.68.1`. Wi-Fi uses the existing local
-configuration's WPA2 key `1234567890`; change it before exposing the router to
-untrusted networks.
+The first boot defaults to `192.168.68.1`. The three Wi-Fi networks have no
+password by default.

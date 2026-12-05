@@ -19,13 +19,12 @@ grep -q 'luci-app-athena-led' target/linux/qualcommax/image/ipq60xx.mk
 # Set the router identity and management address.
 CONFIG_GENERATE=package/base-files/files/bin/config_generate
 sed -i 's|lan) ipad=${ipaddr:-"192.168.1.1"} ;;|lan) ipad=${ipaddr:-"192.168.68.1"} ;;|' "$CONFIG_GENERATE"
-sed -i "s|set system\\.@system\\[-1\\]\\.hostname='OWRT'|set system.@system[-1].hostname='OpenWrt'|" "$CONFIG_GENERATE"
+sed -i "s|set system\\.@system\\[-1\\]\\.hostname='OWRT'|set system.@system[-1].hostname='JDCloud-Athena'|" "$CONFIG_GENERATE"
 grep -q '192\.168\.68\.1' "$CONFIG_GENERATE"
-grep -q "hostname='OpenWrt'" "$CONFIG_GENERATE"
+grep -q "hostname='JDCloud-Athena'" "$CONFIG_GENERATE"
 
-# Use the upstream Aurora theme, its settings app, and AdGuardHome LuCI app.
-clone_package https://github.com/eamonxg/luci-theme-aurora.git package/luci-theme-aurora
-clone_package https://github.com/eamonxg/luci-app-aurora-config.git package/luci-app-aurora-config
+# Build and select the customized JDCloud Athena Carbon theme.
+clone_package https://github.com/PeiyuChen1213/luci-theme-carbon.git package/luci-theme-carbon
 clone_package https://github.com/kongfl888/luci-app-adguardhome.git package/luci-app-adguardhome
 clone_package https://github.com/destan19/luci-app-harbor-file.git package/luci-app-harbor-file
 
@@ -39,16 +38,19 @@ clone_package https://github.com/vernesong/OpenClash.git package/luci-app-opencl
 ./scripts/feeds install -a -f -p small
 rm -rf feeds/small/luci-app-openclash package/feeds/small/luci-app-openclash
 
-# Make Aurora the LuCI collection default and remove dashboard from the default app set.
+# Make Carbon the LuCI collection default and remove dashboard from the default app set.
 LUCI_COLLECTION=feeds/luci/collections/luci/Makefile
-sed -i 's/luci-theme-bootstrap/luci-theme-aurora/g; s/luci-theme-argon/luci-theme-aurora/g' "$LUCI_COLLECTION"
+sed -i 's/luci-theme-bootstrap/luci-theme-carbon/g; s/luci-theme-argon/luci-theme-carbon/g' "$LUCI_COLLECTION"
 sed -i 's/+luci-app-dashboard//g' "$LUCI_COLLECTION"
 
 mkdir -p files/etc/uci-defaults
 cat > files/etc/uci-defaults/99-athena-defaults <<'EOF'
 #!/bin/sh
-uci -q set luci.main.mediaurlbase='/luci-static/aurora'
+uci -q set luci.main.mediaurlbase='/luci-static/carbon'
 uci -q commit luci
+uci -q set carbon.home=home
+uci -q set carbon.home.enabled='1'
+uci -q commit carbon
 exit 0
 EOF
 chmod 755 files/etc/uci-defaults/99-athena-defaults
