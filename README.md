@@ -13,7 +13,6 @@ and does not store or fork the full upstream source tree.
 - nlbwmon and its LuCI app
 - FRPC and its LuCI app
 - ksmbd SMB file sharing, disk manager, Harbor File, and ttyd web terminal
-- iStore software center
 - zram kernel module and automatically enabled zram-swap service
 - Docker Engine, CLI, Dockerman LuCI interface, and Docker Compose
 - Aurora theme with its settings app, selected as the default LuCI theme
@@ -26,8 +25,8 @@ definition's NSS Wi-Fi support; it does not add the unrelated MediaTek packages
 from the reference RAX3000M repository.
 
 The image uses the official ImmortalWrt snapshot package feeds for `apk`. The
-build explicitly installs `luci-app-store` from the iStore feed and checks the
-generated firmware manifest for iStore and both zram packages before publishing.
+build checks the generated firmware manifest for the selected packages and the
+zram components before publishing.
 
 Docker stores container data under `/mnt/mmcblk0p27/docker-data` on the Athena's
 persistent eMMC partition. The image mounts that partition by its UUID and

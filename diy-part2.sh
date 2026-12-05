@@ -16,14 +16,6 @@ clone_package() {
 grep -q 'define Device/jdcloud_re-cs-02' target/linux/qualcommax/image/ipq60xx.mk
 grep -q 'luci-app-athena-led' target/linux/qualcommax/image/ipq60xx.mk
 
-# This target uses per-device rootfs images, so force iStore into Athena's
-# DEVICE_PACKAGES as well as the global .config selection.
-DEVICE_IMAGE=target/linux/qualcommax/image/ipq60xx.mk
-if ! sed -n '/^define Device\/jdcloud_re-cs-02$/,/^endef$/p' "$DEVICE_IMAGE" | grep -qw 'luci-app-store'; then
-  sed -i '/^define Device\/jdcloud_re-cs-02$/,/^endef$/ s/^\([[:space:]]*DEVICE_PACKAGES :=.*\)$/\1 luci-app-store/' "$DEVICE_IMAGE"
-fi
-sed -n '/^define Device\/jdcloud_re-cs-02$/,/^endef$/p' "$DEVICE_IMAGE" | grep -qw 'luci-app-store'
-
 # Set the router identity and management address.
 CONFIG_GENERATE=package/base-files/files/bin/config_generate
 sed -i 's|lan) ipad=${ipaddr:-"192.168.1.1"} ;;|lan) ipad=${ipaddr:-"192.168.68.1"} ;;|' "$CONFIG_GENERATE"
@@ -43,12 +35,8 @@ OPENCLASH_TAG=$(curl -fsSL https://api.github.com/repos/vernesong/OpenClash/rele
 echo "Using official OpenClash stable release: $OPENCLASH_TAG"
 clone_package https://github.com/vernesong/OpenClash.git package/luci-app-openclash "$OPENCLASH_TAG"
 
-# Install iStore explicitly so it is available to the firmware .config.
-# Its runtime dependencies (including taskd and luci-lib-taskd) are resolved
-# by the OpenWrt package dependency system.
+# Install selected packages from their feeds and avoid duplicate OpenClash packages.
 ./scripts/feeds install -a -f -p small
-./scripts/feeds install -f -p istore luci-app-store
-test -f package/feeds/istore/luci-app-store/Makefile
 rm -rf feeds/small/luci-app-openclash package/feeds/small/luci-app-openclash
 
 # Make Aurora the LuCI collection default and remove dashboard from the default app set.
