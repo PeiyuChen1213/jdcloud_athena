@@ -43,7 +43,6 @@ jobs:
         working-directory: openwrt
         run: |
           ./scripts/feeds update -a
-          ./scripts/feeds install -a
 
       - name: Apply Athena packages and defaults
         working-directory: openwrt

@@ -34,8 +34,13 @@ OPENCLASH_TAG=$(curl -fsSL https://api.github.com/repos/vernesong/OpenClash/rele
 echo "Using official OpenClash stable release: $OPENCLASH_TAG"
 clone_package https://github.com/vernesong/OpenClash.git package/luci-app-openclash "$OPENCLASH_TAG"
 
-# Install selected packages from their feeds and avoid duplicate OpenClash packages.
-./scripts/feeds install -a -f -p small
+# Install only selected packages. Installing every package in every feed can
+# expose unrelated broken Kconfig symbols (for example qt5base/fwknopd) during
+# defconfig, even though those packages are never built into this firmware.
+./scripts/feeds install -d y \
+  luci-app-package-manager luci-app-nlbwmon luci-app-frpc \
+  luci-app-ksmbd luci-app-diskman luci-app-ttyd luci-app-dockerman
+./scripts/feeds install -d y -p small luci-app-ssr-plus
 ./scripts/feeds install -d y -p istore luci-app-store
 rm -rf feeds/small/luci-app-openclash package/feeds/small/luci-app-openclash
 
