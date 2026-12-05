@@ -76,9 +76,21 @@ jobs:
         run: |
           mkdir -p firmware
           find openwrt/bin/targets/qualcommax/ipq60xx -maxdepth 1 -type f \
-            \( -name '*jdcloud_re-cs-02*.bin' -o -name '*jdcloud_re-cs-02*.manifest' \
-            -o -name '*jdcloud_re-cs-02*.buildinfo' \) -exec cp -v {} firmware/ \;
+            \( -name '*jdcloud_re-cs-02*.bin' -o -name '*jdcloud_re-cs-02*.buildinfo' \) \
+            -exec cp -v {} firmware/ \;
           test -n "$(find firmware -maxdepth 1 -type f -name '*.bin' -print -quit)"
+          manifest_source=$(find openwrt/bin/targets/qualcommax/ipq60xx -maxdepth 1 -type f \
+            -name '*jdcloud_re-cs-02*.manifest' -print -quit)
+          if [ -z "$manifest_source" ]; then
+            manifest_source=$(find openwrt/bin/targets/qualcommax/ipq60xx -maxdepth 1 -type f \
+              -name '*.manifest' -print -quit)
+          fi
+          test -n "$manifest_source" || {
+            echo 'No package manifest found in the target output directory:'
+            find openwrt/bin/targets/qualcommax/ipq60xx -maxdepth 1 -type f -printf '%f\n' | sort
+            exit 1
+          }
+          cp -v "$manifest_source" firmware/
           manifest=$(find firmware -maxdepth 1 -type f -name '*.manifest' -print -quit)
           test -n "$manifest"
           grep -q '^kmod-zram ' "$manifest"
