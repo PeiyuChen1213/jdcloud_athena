@@ -62,6 +62,7 @@ jobs:
           grep -qx '# CONFIG_EXTERNAL_TOOLCHAIN is not set' .config
           grep -qx 'CONFIG_TOOLCHAINOPTS=y' .config
           grep -qx '# CONFIG_EXTRA_TARGET_ARCH is not set' .config
+          ! grep -qx 'CONFIG_INSTALL_GCCGO=y' .config
           make download -j8
           find dl -size -1024c -print -delete
 
