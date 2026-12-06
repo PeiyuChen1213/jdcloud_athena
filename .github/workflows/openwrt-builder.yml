@@ -55,6 +55,11 @@ jobs:
           grep -qx 'CONFIG_PACKAGE_kmod-zram=y' .config
           grep -qx 'CONFIG_PACKAGE_zram-swap=y' .config
           grep -qx 'CONFIG_PACKAGE_luci-app-store=y' .config
+          grep -qx 'CONFIG_TARGET_qualcommax=y' .config
+          grep -qx 'CONFIG_TARGET_qualcommax_ipq60xx=y' .config
+          grep -qx 'CONFIG_TARGET_DEVICE_qualcommax_ipq60xx_DEVICE_jdcloud_re-cs-02=y' .config
+          grep -qx 'CONFIG_TARGET_ARCH_PACKAGES="aarch64_cortex-a53"' .config
+          grep -qx '# CONFIG_EXTERNAL_TOOLCHAIN is not set' .config
           make download -j8
           find dl -size -1024c -print -delete
 
@@ -71,9 +76,12 @@ jobs:
         run: |
           mkdir -p firmware
           find openwrt/bin/targets/qualcommax/ipq60xx -maxdepth 1 -type f \
-            \( -name '*jdcloud_re-cs-02*.bin' -o -name '*jdcloud_re-cs-02*.buildinfo' \) \
+            \( -name '*jdcloud_re-cs-02*.bin' -o -name '*jdcloud_re-cs-02*.buildinfo' -o -name '*jdcloud_re-cs-02*.manifest' \) \
             -exec cp -v {} firmware/ \;
           test -n "$(find firmware -maxdepth 1 -type f -name '*.bin' -print -quit)"
+          manifest=$(find firmware -maxdepth 1 -type f -name '*jdcloud_re-cs-02*.manifest' -print -quit)
+          test -n "$manifest"
+          grep -Eq '^luci-app-store[[:space:]]+-[[:space:]]' "$manifest"
 
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4
