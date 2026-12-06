@@ -43,7 +43,13 @@ jobs:
         working-directory: openwrt
         run: |
           ./scripts/feeds update -a
-          ./scripts/feeds install -a
+          for feed_path in feeds/*; do
+            [ -d "$feed_path" ] || continue
+            feed=${feed_path##*/}
+            [ "$feed" = small8 ] && continue
+            ./scripts/feeds install -a -p "$feed"
+          done
+          ./scripts/feeds install -p small8 -f luci-app-store taskd luci-lib-taskd luci-lib-xterm
 
       - name: Apply Athena packages and defaults
         working-directory: openwrt
@@ -55,6 +61,8 @@ jobs:
           make defconfig
           grep -qx 'CONFIG_PACKAGE_kmod-zram=y' .config
           grep -qx 'CONFIG_PACKAGE_zram-swap=y' .config
+          grep -qx 'CONFIG_PACKAGE_luci-app-store=y' .config
+          grep -qx 'CONFIG_PACKAGE_luci-app-wifischedule=y' .config
           make download -j8
           find dl -size -1024c -print -delete
 
@@ -71,9 +79,13 @@ jobs:
         run: |
           mkdir -p firmware
           find openwrt/bin/targets/qualcommax/ipq60xx -maxdepth 1 -type f \
-            \( -name '*jdcloud_re-cs-02*.bin' -o -name '*jdcloud_re-cs-02*.buildinfo' \) \
+            \( -name '*jdcloud_re-cs-02*.bin' -o -name '*jdcloud_re-cs-02*.buildinfo' -o -name '*jdcloud_re-cs-02*.manifest' \) \
             -exec cp -v {} firmware/ \;
           test -n "$(find firmware -maxdepth 1 -type f -name '*.bin' -print -quit)"
+          manifest=$(find firmware -maxdepth 1 -type f -name '*jdcloud_re-cs-02*.manifest' -print -quit)
+          test -n "$manifest"
+          grep -Eq '^luci-app-store[[:space:]]+-[[:space:]]' "$manifest"
+          grep -Eq '^luci-app-wifischedule[[:space:]]+-[[:space:]]' "$manifest"
 
       - name: Upload firmware artifact
         uses: actions/upload-artifact@v4

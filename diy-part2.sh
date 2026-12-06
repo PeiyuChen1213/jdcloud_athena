@@ -1,6 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Install iStore and its task dependencies from the small-package feed.
+# Keep the app in the normal package selection; do not add LuCI apps to the
+# device-specific package list, where the image builder may not find them.
+./scripts/feeds install -p small8 -f luci-app-store taskd luci-lib-taskd luci-lib-xterm
+
+for package in luci-app-store taskd luci-lib-taskd luci-lib-xterm; do
+  test -e "package/feeds/small8/$package" || {
+    echo "Feed package was not installed: $package" >&2
+    exit 1
+  }
+done
+
+# Confirm the current iStore recipe is compatible with this APK-based source.
+grep -q 'USE_APK="$(CONFIG_USE_APK)"' feeds/small8/luci-app-store/Makefile
+
 clone_package() {
   local url="$1" dest="$2" branch="${3:-}"
   rm -rf "$dest"
@@ -34,7 +49,7 @@ OPENCLASH_TAG=$(curl -fsSL https://api.github.com/repos/vernesong/OpenClash/rele
 echo "Using official OpenClash stable release: $OPENCLASH_TAG"
 clone_package https://github.com/vernesong/OpenClash.git package/luci-app-openclash "$OPENCLASH_TAG"
 
-# Install selected packages from their feeds and avoid duplicate OpenClash packages.
+# Install selected packages from the SSR Plus feed and avoid duplicate OpenClash packages.
 ./scripts/feeds install -a -f -p small
 rm -rf feeds/small/luci-app-openclash package/feeds/small/luci-app-openclash
 

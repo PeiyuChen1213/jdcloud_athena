@@ -9,6 +9,8 @@ and does not store or fork the full upstream source tree.
 
 - OpenClash, automatically resolved to the newest official stable GitHub release at build time
 - SSR Plus from the `kenzok8/small` feed
+- iStore from the `kenzok8/small-package` feed, with its task libraries
+- LuCI Wi-Fi schedule for timed wireless on/off
 - AdGuardHome LuCI app
 - nlbwmon and its LuCI app
 - FRPC and its LuCI app
@@ -26,8 +28,8 @@ definition's NSS Wi-Fi support; it does not add the unrelated MediaTek packages
 from the reference RAX3000M repository.
 
 The image uses the official ImmortalWrt snapshot package feeds for `apk`. The
-build checks the generated firmware manifest for the selected packages and the
-zram components before publishing.
+build checks the generated firmware manifest for iStore, scheduled Wi-Fi, and
+zram before publishing.
 
 Docker stores container data under `/mnt/mmcblk0p27/docker-data` on the Athena's
 persistent eMMC partition. The image mounts that partition by its UUID and
