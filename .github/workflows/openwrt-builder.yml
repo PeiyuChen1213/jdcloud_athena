@@ -60,6 +60,8 @@ jobs:
           grep -qx 'CONFIG_TARGET_DEVICE_qualcommax_ipq60xx_DEVICE_jdcloud_re-cs-02=y' .config
           grep -qx 'CONFIG_TARGET_ARCH_PACKAGES="aarch64_cortex-a53"' .config
           grep -qx '# CONFIG_EXTERNAL_TOOLCHAIN is not set' .config
+          grep -qx 'CONFIG_TOOLCHAINOPTS=y' .config
+          grep -qx '# CONFIG_EXTRA_TARGET_ARCH is not set' .config
           make download -j8
           find dl -size -1024c -print -delete
 
