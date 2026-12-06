@@ -2,6 +2,16 @@ name: Build JDCloud Athena AX6600
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.config'
+      - 'diy-part1.sh'
+      - 'diy-part2.sh'
+      - 'files/**'
+      - '.github/workflows/openwrt-builder.yml'
+      - 'README.md'
   schedule:
     - cron: '17 19 * * 6' # Weekly on Sunday at 03:17 Asia/Shanghai (UTC+8)
 
