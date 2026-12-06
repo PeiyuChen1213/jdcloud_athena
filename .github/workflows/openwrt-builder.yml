@@ -68,25 +68,12 @@ jobs:
       - name: Normalize configuration and download sources
         working-directory: openwrt
         run: |
-          if ! make defconfig; then
-            echo '::error title=Kconfig normalization failed::make defconfig returned a non-zero exit code'
-            exit 1
-          fi
-          for config in \
-            CONFIG_PACKAGE_kmod-zram \
-            CONFIG_PACKAGE_zram-swap \
-            CONFIG_PACKAGE_luci-app-store \
-            CONFIG_PACKAGE_luci-app-wifischedule; do
-            if ! grep -qx "$config=y" .config; then
-              actual=$(grep -E "^${config}=" .config || echo unset)
-              echo "::error title=Required package missing::$config was not retained by make defconfig (actual: $actual)"
-              exit 1
-            fi
-          done
-          if ! make download -j8 && ! make download -j1 V=s; then
-            echo '::error title=Source download failed::make download failed in parallel and serial modes'
-            exit 1
-          fi
+          make defconfig
+          grep -qx 'CONFIG_PACKAGE_kmod-zram=y' .config
+          grep -qx 'CONFIG_PACKAGE_zram-swap=y' .config
+          grep -qx 'CONFIG_PACKAGE_luci-app-store=y' .config
+          grep -qx 'CONFIG_PACKAGE_luci-app-wifischedule=y' .config
+          make download -j8
           find dl -size -1024c -print -delete
 
       - name: Build firmware
