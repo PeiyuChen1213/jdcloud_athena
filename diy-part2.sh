@@ -16,6 +16,14 @@ clone_package() {
 grep -q 'define Device/jdcloud_re-cs-02' target/linux/qualcommax/image/ipq60xx.mk
 grep -q 'luci-app-athena-led' target/linux/qualcommax/image/ipq60xx.mk
 
+# Linux 6.18 added this optional KVM UBSAN symbol. OpenWrt's generic config
+# fragment does not yet mention it, and Kbuild syncconfig prompts interactively
+# for unknown symbols when building in CI. Athena does not use KVM UBSAN.
+KERNEL_CONFIG=target/linux/generic/config-6.18
+sed -i '/^CONFIG_UBSAN_KVM_EL2=/d; /^# CONFIG_UBSAN_KVM_EL2 is not set$/d' "$KERNEL_CONFIG"
+printf '\n# CONFIG_UBSAN_KVM_EL2 is not set\n' >> "$KERNEL_CONFIG"
+grep -qx '# CONFIG_UBSAN_KVM_EL2 is not set' "$KERNEL_CONFIG"
+
 # Set the router identity and management address.
 CONFIG_GENERATE=package/base-files/files/bin/config_generate
 sed -i 's|lan) ipad=${ipaddr:-"192.168.1.1"} ;;|lan) ipad=${ipaddr:-"192.168.68.1"} ;;|' "$CONFIG_GENERATE"
