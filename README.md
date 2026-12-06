@@ -16,6 +16,7 @@ and does not store or fork the full upstream source tree.
 - zram kernel module and automatically enabled zram-swap service
 - Docker Engine, CLI, Dockerman LuCI interface, and Docker Compose
 - Customized JDCloud Athena Carbon theme, selected as the default LuCI theme and homepage
+- LuCI Wi-Fi schedule and its `wifischedule` service for timed wireless on/off
 - Athena LED app and Chinese translation from the device definition in the source
 - LAN address `192.168.68.1` and hostname `JDCloud-Athena`
 - Three distinct JDCloud Wi-Fi names: `JDCloud-2.4G`, `JDCloud-5G-1`, and `JDCloud-5G-2`

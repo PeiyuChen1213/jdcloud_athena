@@ -55,6 +55,8 @@ jobs:
           make defconfig
           grep -qx 'CONFIG_PACKAGE_kmod-zram=y' .config
           grep -qx 'CONFIG_PACKAGE_zram-swap=y' .config
+          grep -qx 'CONFIG_PACKAGE_luci-app-wifischedule=y' .config
+          grep -qx 'CONFIG_PACKAGE_wifischedule=y' .config
           make download -j8
           find dl -size -1024c -print -delete
 
