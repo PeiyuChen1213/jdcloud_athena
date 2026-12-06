@@ -59,7 +59,9 @@ jobs:
             [ "$feed" = small8 ] && continue
             ./scripts/feeds install -a -p "$feed"
           done
-          ./scripts/feeds install -p small8 -f luci-app-store taskd luci-lib-taskd luci-lib-xterm
+          ./scripts/feeds install -p small8 -f \
+            luci-app-store luci-app-istorex luci-app-quickstart quickstart \
+            taskd luci-lib-taskd luci-lib-xterm
 
       - name: Apply Athena packages and defaults
         working-directory: openwrt
@@ -76,6 +78,8 @@ jobs:
             CONFIG_PACKAGE_kmod-zram \
             CONFIG_PACKAGE_zram-swap \
             CONFIG_PACKAGE_luci-app-store \
+            CONFIG_PACKAGE_luci-app-istorex \
+            CONFIG_PACKAGE_luci-app-quickstart \
             CONFIG_PACKAGE_luci-app-wifischedule; do
             if ! grep -qx "$config=y" .config; then
               actual=$(grep -E "^${config}=" .config || echo unset)
@@ -108,6 +112,8 @@ jobs:
           manifest=$(find firmware -maxdepth 1 -type f -name '*jdcloud_re-cs-02*.manifest' -print -quit)
           test -n "$manifest"
           grep -Eq '^luci-app-store[[:space:]]+-[[:space:]]' "$manifest"
+          grep -Eq '^luci-app-istorex[[:space:]]+-[[:space:]]' "$manifest"
+          grep -Eq '^luci-app-quickstart[[:space:]]+-[[:space:]]' "$manifest"
           grep -Eq '^luci-app-wifischedule[[:space:]]+-[[:space:]]' "$manifest"
 
       - name: Upload firmware artifact

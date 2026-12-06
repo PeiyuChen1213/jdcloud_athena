@@ -1,20 +1,30 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Install iStore and its task dependencies from the small-package feed.
+# Install iStore, iStoreX, quickstart, and their task dependencies from small8.
 # Keep the app in the normal package selection; do not add LuCI apps to the
 # device-specific package list, where the image builder may not find them.
-./scripts/feeds install -p small8 -f luci-app-store taskd luci-lib-taskd luci-lib-xterm
+./scripts/feeds install -p small8 -f \
+  luci-app-store luci-app-istorex luci-app-quickstart quickstart \
+  taskd luci-lib-taskd luci-lib-xterm
 
-for package in luci-app-store taskd luci-lib-taskd luci-lib-xterm; do
+for package in luci-app-store luci-app-istorex luci-app-quickstart quickstart taskd luci-lib-taskd luci-lib-xterm; do
   test -e "package/feeds/small8/$package" || {
     echo "Feed package was not installed: $package" >&2
     exit 1
   }
 done
 
-# Confirm the current iStore recipe is compatible with this APK-based source.
-grep -q 'USE_APK="$(CONFIG_USE_APK)"' feeds/small8/luci-app-store/Makefile
+# Keep the compatibility adjustments used by the reference build when the
+# older small-package feed revisions are encountered.
+if grep -q '^PKG_VERSION:=0\.1\.27-1$' feeds/small8/luci-app-store/Makefile; then
+  sed -i 's/^PKG_VERSION:=0\.1\.27-1$/PKG_VERSION:=0.1.27/; s/^PKG_RELEASE:=$/PKG_RELEASE:=1/' \
+    feeds/small8/luci-app-store/Makefile
+fi
+if grep -q '^PKG_VERSION:=0\.8\.16-1$' feeds/small8/luci-app-quickstart/Makefile; then
+  sed -i 's/^PKG_VERSION:=0\.8\.16-1$/PKG_VERSION:=0.8.16/; s/^PKG_RELEASE:=$/PKG_RELEASE:=1/' \
+    feeds/small8/luci-app-quickstart/Makefile
+fi
 
 clone_package() {
   local url="$1" dest="$2" branch="${3:-}"
